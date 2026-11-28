@@ -138,6 +138,7 @@ function StoolPage() {
         open={open}
         onOpenChange={setOpen}
         editing={editing}
+        date={selected}
         onSubmit={bowelMovement => {
           if (editing) updateBowelMovement(editing.id, bowelMovement)
           else addBowelMovement(bowelMovement)

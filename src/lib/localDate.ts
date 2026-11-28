@@ -22,6 +22,21 @@ export const fromLocalDate = (value: LocalDate): Date => {
 /** Today's local date-only string. */
 export const todayLocalDate = (): LocalDate => toLocalDate(new Date())
 
+/**
+ * The timestamp of `date` at the current time of day, so a new entry made
+ * while looking at another day lands on that day. On today, it is just now.
+ */
+export const nowOnLocalDate = (date: LocalDate, now = new Date()): number => {
+  const result = fromLocalDate(date)
+  result.setHours(
+    now.getHours(),
+    now.getMinutes(),
+    now.getSeconds(),
+    now.getMilliseconds(),
+  )
+  return result.getTime()
+}
+
 /** Whole days between two local dates (b - a). Negative if `b` precedes `a`. */
 export const daysBetween = (a: LocalDate, b: LocalDate): number => {
   const msPerDay = 24 * 60 * 60 * 1000

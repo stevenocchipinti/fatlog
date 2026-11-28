@@ -1,6 +1,6 @@
 import { useState } from "react"
 
-import type { NewSymptomEpisode, SymptomEpisode } from "@/types"
+import type { LocalDate, NewSymptomEpisode, SymptomEpisode } from "@/types"
 
 import {
   Drawer,
@@ -18,6 +18,7 @@ import {
   fromDateTimeLocalValue,
   toDateTimeLocalValue,
 } from "@/lib/dateTimeLocal"
+import { nowOnLocalDate } from "@/lib/localDate"
 import {
   isEndBeforeStart,
   lastEmojiFor,
@@ -29,6 +30,8 @@ type SymptomEpisodeDrawerProps = {
   onOpenChange: (open: boolean) => void
   /** The episode being edited; absent when recording a new one. */
   editing?: SymptomEpisode
+  /** The day a new episode starts on by default, at the current time of day. */
+  date: LocalDate
   /** The active profile's episodes, which the symptom name autocompletes from. */
   history: readonly SymptomEpisode[]
   onSubmit: (episode: NewSymptomEpisode) => void
@@ -39,7 +42,7 @@ type SymptomEpisodeDrawerProps = {
  * Records or edits a symptom episode: a free-text symptom name (suggesting
  * names from this profile's past episodes, which bring their last emoji with
  * them), an optional emoji to mark it by, when it started (defaulting to
- * now), and either that it is ongoing or when it ended, plus an optional note.
+ * now on the selected day), and either that it is ongoing or when it ended, plus an optional note.
  * Unticking "Still ongoing" starts the end at the start time, which records a
  * quick one-off. Editing also offers a confirmed delete.
  */
@@ -59,9 +62,10 @@ export default function SymptomEpisodeDrawer({
   )
 }
 
-/** Starts from the edited episode, or from "now" and ongoing. */
+/** Starts from the edited episode, or from "now" on `date` and ongoing. */
 function SymptomEpisodeForm({
   editing,
+  date,
   history,
   onSubmit,
   onDelete,
@@ -69,7 +73,7 @@ function SymptomEpisodeForm({
   const [symptom, setSymptom] = useState(editing?.symptom ?? "")
   const [emoji, setEmoji] = useState(editing?.emoji ?? "")
   const [start, setStart] = useState(() =>
-    toDateTimeLocalValue(editing ? editing.start : Date.now()),
+    toDateTimeLocalValue(editing ? editing.start : nowOnLocalDate(date)),
   )
   const [ongoing, setOngoing] = useState(editing?.end === undefined)
   const [end, setEnd] = useState(
