@@ -8,22 +8,51 @@ import { toLocalDate } from "@/lib/localDate"
 
 export type BristolTypeInfo = {
   type: BristolType
+  /** A friendly name for what it looks like, e.g. "Rabbit droppings". */
+  looksLike: string
   description: string
 }
 
-/** The Bristol stool chart, from 1 (separate hard lumps) to 7 (entirely liquid). */
+/**
+ * The Bristol stool chart, from 1 (separate hard lumps) to 7 (entirely
+ * liquid), in the children's wording ("Choose your poo!").
+ */
 export const BRISTOL_TYPES: readonly BristolTypeInfo[] = [
-  { type: 1, description: "Separate hard lumps" },
-  { type: 2, description: "Lumpy and sausage-like" },
-  { type: 3, description: "Sausage with cracks on the surface" },
-  { type: 4, description: "Smooth, soft sausage or snake" },
-  { type: 5, description: "Soft blobs with clear-cut edges" },
+  {
+    type: 1,
+    looksLike: "Rabbit droppings",
+    description: "Separate hard lumps, like nuts (hard to pass)",
+  },
+  {
+    type: 2,
+    looksLike: "Bunch of grapes",
+    description: "Sausage-shaped but lumpy",
+  },
+  {
+    type: 3,
+    looksLike: "Corn on the cob",
+    description: "Like a sausage, but with cracks on the surface",
+  },
+  {
+    type: 4,
+    looksLike: "Sausage",
+    description: "Like a sausage or snake, smooth and soft",
+  },
+  {
+    type: 5,
+    looksLike: "Chicken nuggets",
+    description: "Soft blobs with clear-cut edges (passed easily)",
+  },
   {
     type: 6,
-
+    looksLike: "Porridge",
     description: "Fluffy, mushy pieces with ragged edges",
   },
-  { type: 7, description: "Entirely liquid" },
+  {
+    type: 7,
+    looksLike: "Gravy",
+    description: "Watery, no solid pieces, entirely liquid",
+  },
 ]
 
 /** A bowel movement as stored at `/bowelMovements/<profileId>/<id>`. */

@@ -149,6 +149,7 @@ function SymptomsPage() {
         open={open}
         onOpenChange={setOpen}
         editing={editing}
+        date={selected}
         history={symptomEpisodes}
         onSubmit={episode => {
           if (editing) updateSymptomEpisode(editing.id, episode)

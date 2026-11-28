@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 
 import {
+  nowOnLocalDate,
   addDays,
   addMonths,
   daysBetween,
@@ -68,5 +69,19 @@ describe("month helpers", () => {
   it("needs no padding for a month starting on a Monday", () => {
     // 1 June 2026 is a Monday.
     expect(monthWeeks("2026-06-01")[0][0]).toBe("2026-06-01")
+  })
+})
+
+describe("nowOnLocalDate", () => {
+  it("puts the current time of day on the given date", () => {
+    const now = new Date(2026, 10, 28, 14, 35, 12, 500)
+    expect(nowOnLocalDate("2026-11-20", now)).toBe(
+      new Date(2026, 10, 20, 14, 35, 12, 500).getTime(),
+    )
+  })
+
+  it("is just now on today", () => {
+    const now = new Date(2026, 10, 28, 9, 5)
+    expect(nowOnLocalDate("2026-11-28", now)).toBe(now.getTime())
   })
 })

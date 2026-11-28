@@ -1,6 +1,6 @@
 import { useState } from "react"
 
-import type { BowelMovement, NewBowelMovement } from "@/types"
+import type { BowelMovement, LocalDate, NewBowelMovement } from "@/types"
 
 import {
   Drawer,
@@ -21,6 +21,7 @@ import {
   fromDateTimeLocalValue,
   toDateTimeLocalValue,
 } from "@/lib/dateTimeLocal"
+import { nowOnLocalDate } from "@/lib/localDate"
 import { cn } from "@/lib/utils"
 
 type BowelMovementDrawerProps = {
@@ -28,14 +29,16 @@ type BowelMovementDrawerProps = {
   onOpenChange: (open: boolean) => void
   /** The bowel movement being edited; absent when recording a new one. */
   editing?: BowelMovement
+  /** The day a new bowel movement defaults to, at the current time of day. */
+  date: LocalDate
   onSubmit: (bowelMovement: NewBowelMovement) => void
   onDelete: (bowelMovement: BowelMovement) => void
 }
 
 /**
- * Records or edits a bowel movement: when it happened (defaulting to now), its
- * Bristol type from seven large options, and an optional note. Editing also
- * offers a confirmed delete.
+ * Records or edits a bowel movement: when it happened (defaulting to now on the
+ * selected day), its Bristol type from seven large options, and an optional
+ * note. Editing also offers a confirmed delete.
  */
 export default function BowelMovementDrawer({
   open,
@@ -53,14 +56,18 @@ export default function BowelMovementDrawer({
   )
 }
 
-/** Starts from the edited movement, or from "now" with nothing chosen. */
+/** Starts from the edited movement, or from "now" on `date` with nothing chosen. */
 function BowelMovementForm({
   editing,
+  date,
   onSubmit,
   onDelete,
-}: Pick<BowelMovementDrawerProps, "editing" | "onSubmit" | "onDelete">) {
+}: Pick<
+  BowelMovementDrawerProps,
+  "editing" | "date" | "onSubmit" | "onDelete"
+>) {
   const [time, setTime] = useState(() =>
-    toDateTimeLocalValue(editing ? editing.timestamp : Date.now()),
+    toDateTimeLocalValue(editing ? editing.timestamp : nowOnLocalDate(date)),
   )
   const [bristolType, setBristolType] = useState(editing?.bristolType)
   const [note, setNote] = useState(editing?.note ?? "")
@@ -125,7 +132,14 @@ function BowelMovementForm({
                     {info.type}
                   </span>
                   <BristolIcon type={info.type} className="!size-7 shrink-0" />
-                  <span className="flex-1 text-sm">{info.description}</span>
+                  <span className="flex-1">
+                    <span className="block text-sm font-medium">
+                      {info.looksLike}
+                    </span>
+                    <span className="text-muted-foreground block text-xs">
+                      {info.description}
+                    </span>
+                  </span>
                 </span>
               </label>
             )

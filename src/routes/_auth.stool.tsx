@@ -117,7 +117,7 @@ function StoolPage() {
                       </span>
                       <span className="min-w-0 flex-1">
                         <span className="block text-sm font-medium">
-                          Type {movement.bristolType}
+                          Type {movement.bristolType} · {info.looksLike}
                         </span>
                         {movement.note && (
                           <span className="text-muted-foreground block truncate text-sm">
@@ -138,6 +138,7 @@ function StoolPage() {
         open={open}
         onOpenChange={setOpen}
         editing={editing}
+        date={selected}
         onSubmit={bowelMovement => {
           if (editing) updateBowelMovement(editing.id, bowelMovement)
           else addBowelMovement(bowelMovement)
