@@ -12,12 +12,13 @@ import type { BowelMovement } from "@/types"
 describe("BRISTOL_TYPES", () => {
   it("lists the seven Bristol types in order, from hard lumps to liquid", () => {
     expect(BRISTOL_TYPES.map(({ type }) => type)).toEqual([1, 2, 3, 4, 5, 6, 7])
-    expect(BRISTOL_TYPES[0].description).toBe("Separate hard lumps")
-    expect(BRISTOL_TYPES[6].description).toBe("Entirely liquid")
+    expect(BRISTOL_TYPES[0].looksLike).toBe("Rabbit droppings")
+    expect(BRISTOL_TYPES[6].looksLike).toBe("Gravy")
   })
 
-  it("gives every type a description", () => {
-    for (const { description } of BRISTOL_TYPES) {
+  it("gives every type a name and a description", () => {
+    for (const { looksLike, description } of BRISTOL_TYPES) {
+      expect(looksLike).not.toBe("")
       expect(description).not.toBe("")
     }
   })

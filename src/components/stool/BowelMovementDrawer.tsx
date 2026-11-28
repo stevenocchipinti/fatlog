@@ -125,7 +125,14 @@ function BowelMovementForm({
                     {info.type}
                   </span>
                   <BristolIcon type={info.type} className="!size-7 shrink-0" />
-                  <span className="flex-1 text-sm">{info.description}</span>
+                  <span className="flex-1">
+                    <span className="block text-sm font-medium">
+                      {info.looksLike}
+                    </span>
+                    <span className="text-muted-foreground block text-xs">
+                      {info.description}
+                    </span>
+                  </span>
                 </span>
               </label>
             )
