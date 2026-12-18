@@ -37,11 +37,11 @@ export default function StoolCalendar({
       renderDay={date => stoolDay(movementsByDate.get(date) ?? [])}
       legend={
         <>
-          <LegendItem swatch={<Swatch className={ZONE_STYLES.ideal.chip} />}>
-            3–4 ideal
-          </LegendItem>
           <LegendItem swatch={<Swatch className={ZONE_STYLES.hard.chip} />}>
             1–2 hard
+          </LegendItem>
+          <LegendItem swatch={<Swatch className={ZONE_STYLES.ideal.chip} />}>
+            3–4 ideal
           </LegendItem>
           <LegendItem swatch={<Swatch className={ZONE_STYLES.loose.chip} />}>
             5–7 loose
