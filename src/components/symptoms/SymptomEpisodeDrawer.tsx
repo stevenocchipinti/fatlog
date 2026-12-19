@@ -43,8 +43,8 @@ type SymptomEpisodeDrawerProps = {
  * names from this profile's past episodes, which bring their last emoji with
  * them), an optional emoji to mark it by, when it started (defaulting to
  * now on the selected day), and either that it is ongoing or when it ended, plus an optional note.
- * Unticking "Still ongoing" starts the end at the start time, which records a
- * quick one-off. Editing also offers a confirmed delete.
+ * A new episode starts as a one-off: its end follows the start until the user
+ * moves it, or ticks "Still ongoing". Editing also offers a confirmed delete.
  */
 export default function SymptomEpisodeDrawer({
   open,
@@ -62,7 +62,7 @@ export default function SymptomEpisodeDrawer({
   )
 }
 
-/** Starts from the edited episode, or from "now" on `date` and ongoing. */
+/** Starts from the edited episode, or from "now" on `date` as a one-off. */
 function SymptomEpisodeForm({
   editing,
   date,
@@ -75,9 +75,15 @@ function SymptomEpisodeForm({
   const [start, setStart] = useState(() =>
     toDateTimeLocalValue(editing ? editing.start : nowOnLocalDate(date)),
   )
-  const [ongoing, setOngoing] = useState(editing?.end === undefined)
-  const [end, setEnd] = useState(
-    editing?.end !== undefined ? toDateTimeLocalValue(editing.end) : "",
+  const [ongoing, setOngoing] = useState(
+    editing !== undefined && editing.end === undefined,
+  )
+  const [end, setEnd] = useState(() =>
+    editing === undefined
+      ? start
+      : editing.end !== undefined
+        ? toDateTimeLocalValue(editing.end)
+        : "",
   )
   const [note, setNote] = useState(editing?.note ?? "")
 
@@ -107,7 +113,7 @@ function SymptomEpisodeForm({
       <DrawerHeader className="pb-2">
         <DrawerTitle>{editing ? "Edit" : "Record"} symptom</DrawerTitle>
         <DrawerDescription>
-          Leave it ongoing, or give it an end for a one-off.
+          A one-off, unless you move its end or mark it still ongoing.
         </DrawerDescription>
       </DrawerHeader>
 
@@ -161,7 +167,11 @@ function SymptomEpisodeForm({
             id="symptom-start"
             type="datetime-local"
             value={start}
-            onChange={event => setStart(event.target.value)}
+            onChange={event => {
+              // A one-off's end moves with its start.
+              if (end === start) setEnd(event.target.value)
+              setStart(event.target.value)
+            }}
           />
         </div>
 
