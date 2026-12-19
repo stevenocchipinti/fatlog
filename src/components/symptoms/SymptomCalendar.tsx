@@ -4,12 +4,17 @@ import MonthCalendar, { LegendItem } from "@/components/MonthCalendar"
 import { fromLocalDate } from "@/lib/localDate"
 import { cn } from "@/lib/utils"
 
+import type { ReactNode } from "react"
+
 import type { CalendarDay } from "@/components/MonthCalendar"
 import type { SymptomBar, SymptomDay } from "@/lib/symptoms"
 import type { SymptomEpisode } from "@/types"
 
-/** Markers beyond this are summarised as "+n" so a cell never overflows. */
-const MAX_DOTS = 3
+/**
+ * Different symptoms beyond this are summarised as "+n" so a cell never
+ * overflows. Repeats of one symptom share a marker with a count.
+ */
+const MAX_MARKERS = 2
 
 /** Overlapping episodes beyond this aren't drawn; the day's list still has them. */
 const MAX_LANES = 2
@@ -73,8 +78,10 @@ const symptomDay = (date: LocalDate, day?: SymptomDay): CalendarDay => {
       (episode.emoji &&
         day.bars.some(bar => bar?.episode === episode && bar.startsHere)),
   )
-  const overflow = markers.length > MAX_DOTS
-  const shown = overflow ? MAX_DOTS - 1 : markers.length
+  const groups = groupBySymptom(markers)
+  const overflow = groups.length > MAX_MARKERS
+  const shown = overflow ? MAX_MARKERS - 1 : groups.length
+  const hidden = groups.slice(shown).reduce((sum, { count }) => sum + count, 0)
   const weekday = fromLocalDate(date).getDay()
 
   return {
@@ -88,14 +95,13 @@ const symptomDay = (date: LocalDate, day?: SymptomDay): CalendarDay => {
         aria-hidden
         className="flex items-center justify-center gap-0.5 pt-1"
       >
-        {markers.slice(0, shown).map(episode => (
-          <Marker key={episode.id} episode={episode} />
-        ))}
-        {overflow && (
-          <span className="text-[9px] leading-none font-bold text-rose-600 dark:text-rose-400">
-            +{markers.length - shown}
+        {groups.slice(0, shown).map(({ episode, count }) => (
+          <span key={episode.id} className="flex items-center">
+            <Marker episode={episode} />
+            {count > 1 && <Count>×{count}</Count>}
           </span>
-        )}
+        ))}
+        {overflow && <Count>+{hidden}</Count>}
       </span>
     ),
     overlay: day.bars.length > 0 && (
@@ -114,6 +120,29 @@ const symptomDay = (date: LocalDate, day?: SymptomDay): CalendarDay => {
       </span>
     ),
   }
+}
+
+/**
+ * The markers grouped by symptom (names ignoring case, plus emoji), in the
+ * order each symptom first appears, each with how many times it shows.
+ */
+const groupBySymptom = (markers: SymptomEpisode[]) => {
+  const groups = new Map<string, { episode: SymptomEpisode; count: number }>()
+  for (const episode of markers) {
+    const key = `${episode.symptom.trim().toLowerCase()}\u0000${episode.emoji ?? ""}`
+    const group = groups.get(key)
+    if (group) group.count++
+    else groups.set(key, { episode, count: 1 })
+  }
+  return [...groups.values()]
+}
+
+function Count({ children }: { children: ReactNode }) {
+  return (
+    <span className="text-[8px] leading-none font-bold tracking-tighter text-rose-600 dark:text-rose-400">
+      {children}
+    </span>
+  )
 }
 
 /** An episode's emoji, or the default dot when it has none. */
